@@ -1,0 +1,17 @@
+export interface Expense {
+  id: number;
+  title: string;
+  amount: number;
+  category: string;
+  currency: string;
+  date: Date;
+  createdAt: Date;
+}
+
+export interface CreateExpenseDto {
+  title: string;
+  amount: number;
+  category: string;
+  currency?: string;
+  date?: string;
+}
