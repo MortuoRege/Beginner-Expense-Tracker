@@ -13,12 +13,44 @@ export class ExpenseController {
     }
   };
 
-  listExpenses = async (_req: Request, res: Response) => {
+  listExpenses = async (req: Request, res: Response) => {
     try {
-      const expenses = await this.service.listExpenses();
+      const category =
+        typeof req.query.category === "string" ? req.query.category : undefined;
+      const search =
+        typeof req.query.search === "string" ? req.query.search : undefined;
+      const expenses = await this.service.listExpenses({ category, search });
       res.json(expenses);
     } catch (err: any) {
       res.status(500).json({ error: err.message });
+    }
+  };
+
+  updateExpense = async (req: Request, res: Response) => {
+    try {
+      const id = Number(req.params.id);
+      if (Number.isNaN(id)) {
+        return res.status(400).json({ error: "Invalid id" });
+      }
+      const expense = await this.service.updateExpense(id, req.body);
+      res.json(expense);
+    } catch (err: any) {
+      const status = err.message === "Expense not found" ? 404 : 400;
+      res.status(status).json({ error: err.message });
+    }
+  };
+
+  deleteExpense = async (req: Request, res: Response) => {
+    try {
+      const id = Number(req.params.id);
+      if (Number.isNaN(id)) {
+        return res.status(400).json({ error: "Invalid id" });
+      }
+      await this.service.deleteExpense(id);
+      res.status(204).send();
+    } catch (err: any) {
+      const status = err.message === "Expense not found" ? 404 : 400;
+      res.status(status).json({ error: err.message });
     }
   };
 }

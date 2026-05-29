@@ -14,6 +14,8 @@ const controller = new ExpenseController(service);
 
 app.get("/expenses", controller.listExpenses);
 app.post("/expenses", controller.addExpense);
+app.put("/expenses/:id", controller.updateExpense);
+app.delete("/expenses/:id", controller.deleteExpense);
 
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
