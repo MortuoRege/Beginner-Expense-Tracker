@@ -1,8 +1,12 @@
 import { Request, Response } from "express";
 import { ExpenseService } from "../services/ExpenseService";
+import { StatsService } from "../services/StatsService";
 
 export class ExpenseController {
-  constructor(private service: ExpenseService) {}
+  constructor(
+    private service: ExpenseService,
+    private statsService: StatsService,
+  ) {}
 
   addExpense = async (req: Request, res: Response) => {
     try {
@@ -51,6 +55,33 @@ export class ExpenseController {
     } catch (err: any) {
       const status = err.message === "Expense not found" ? 404 : 400;
       res.status(status).json({ error: err.message });
+    }
+  };
+
+  getStats = async (req: Request, res: Response) => {
+    try {
+      const stats = await this.statsService.getStats();
+      res.json(stats);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  };
+
+  getStatsByCategory = async (req: Request, res: Response) => {
+    try {
+      const category =
+        typeof req.params.category === "string"
+          ? req.params.category
+          : undefined;
+      if (!category) {
+        return res
+          .status(400)
+          .json({ error: "Category parameter is required" });
+      }
+      const stats = await this.statsService.getStatsByCategory(category);
+      res.json(stats);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
     }
   };
 }
